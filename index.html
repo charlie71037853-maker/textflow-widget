@@ -2037,17 +2037,13 @@
           <div class="hero-cta">
             <button class="hero-btn hero-btn-primary" onclick="quickTrialDownload()">무료체험 다운로드</button>
           </div>
-          <div class="demo-section">
-            <div class="demo-tabs" id="demoTabs" role="tablist" aria-label="기능 데모 선택"></div>
-            <p class="demo-copy" id="demoCopy"></p>
-            <div class="demo-stage" id="demoStage"></div>
-          </div>
           <div class="home-features" style="max-width:1160px;margin:52px auto 0;padding-top:28px;border-top:1px solid var(--border);">
             <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin:0 0 6px;color:var(--text);text-align:center;">주요 기능 자세히 보기</h2>
             <p class="muted" style="margin:0 0 20px;text-align:center;">기능을 눌러 실제 화면을 확인해 보세요.</p>
             <div class="hf-tabs" id="hfTabs" role="tablist" aria-label="주요 기능 선택"></div>
             <div class="subpanel" id="subpanel"></div>
           </div>
+          <div class="home-pricing" id="homePricingMount" style="max-width:1160px;margin:56px auto 0;padding-top:28px;border-top:1px solid var(--border);"></div>
           <div class="home-install" style="max-width:1160px;margin:60px auto 0;padding-top:28px;border-top:1px solid var(--border);">
             <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin:0 0 6px;color:var(--text);">설치 및 실행방법</h2>
             <p class="muted" style="margin:0 0 22px;">다운로드한 설치파일로 설치한 뒤 Premiere Pro에서 실행하는 방법입니다.</p>
@@ -3961,11 +3957,14 @@
       if (key === "lectures") { renderLectures(); }
       if (key === "buy") { renderPacks(); }
       if (key === "home") {
-        renderDemo();
         startHeroRotator();
         buildHomeFeatures();                       // 홈 인라인 '주요 기능' 상위 탭
         setSub('insert');                          // 기본: 자막삽입 하위메뉴+영상
-        try { setInstallOS('win'); } catch(e){}   // 홈 데모 밑 설치가이드 영상 초기화
+        try {                                       // 홈에 가격 섹션 인라인 마운트(가격 탭과 동일 내용 재사용)
+          var _mp = document.getElementById('homePricingMount');
+          if (_mp) { _mp.innerHTML = TABS.pricing; setTimeout(renderCancelAction, 50); }
+        } catch(e){}
+        try { setInstallOS('win'); } catch(e){}   // 설치가이드 영상 초기화
       }
       if (key === "features") {
         setSub("insert");
