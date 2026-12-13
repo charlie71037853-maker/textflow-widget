@@ -257,6 +257,14 @@
     .pack-buy:hover{filter:brightness(1.08);}
     .pack-buy.soon{background:#111827;}
     [data-theme="dark"] .pack-buy.soon{background:#05070b;border:1px solid #3a3f4b;}
+    .pack-buy:disabled{cursor:default;opacity:.9;}
+    .pack-buy:disabled:hover{filter:none;}
+    .pk-buy.soon{background:#111827;cursor:default;opacity:.9;}
+    .pk-buy.soon:hover{filter:none;}
+    [data-theme="dark"] .pk-buy.soon{background:#05070b;border:1px solid #3a3f4b;}
+    /* 준비 중 배지(썸네일 좌상단) */
+    .pack-thumb{position:relative;}
+    .pack-soon-badge{position:absolute;top:10px;left:10px;background:rgba(17,24,39,.82);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;padding:5px 10px;border-radius:999px;backdrop-filter:blur(2px);}
     /* 팩 구매 모달 */
     .pk-backdrop{display:none;position:fixed;inset:0;background:rgba(15,17,23,.62);z-index:1400;align-items:center;justify-content:center;padding:20px;}
     .pk-backdrop.show{display:flex;}
@@ -3683,25 +3691,41 @@
         //   구매 후 다운로드 = 대시보드 보유 라이선스 → downloadOwnedPack() → 게이트. 아래 정적 URL은 사용 안 함(null 유지).
         macUrl: null,
         winUrl: null
+      },
+      {
+        // ── Assets_02 : Space Tool PRO (준비 중) ──
+        // 상세 내용(기능·요구사항·설치·FAQ·가격·다운로드)은 ST 세션 인계 후 채운다.
+        id: 'space-tool-pro',
+        title: 'Space Tool PRO',
+        version: '',
+        tag: '스페이스바 타임라인 트레이 도구 · Premiere Pro',
+        desc: '곧 공개됩니다. 자세한 소개와 구매는 준비 중입니다.',
+        soon: true,
+        img: './packs/space-tool-pro.jpg?v=1',
+        videoUrl: null,
+        price: null,
+        macUrl: null,
+        winUrl: null
       }
     ];
     function _won(n){ return '₩' + n.toLocaleString('ko-KR'); }
     function renderPacks(){
       var grid = document.getElementById('packGrid'); if(!grid) return;
       grid.innerHTML = PACKS.map(function(p){
+        var soon = p.soon || !PACK_STORE_LIVE;
         return '<div class="pack-card">'
           + '<div class="pack-thumb" onclick="playPackVideo(\''+p.id+'\')" title="기능 설명 영상 보기">'
           +   '<img src="'+p.img+'" alt="'+p.title+'" loading="lazy" onerror="this.style.opacity=0">'
-          +   '<span class="pack-play" aria-hidden="true"></span>'
-          +   '<span class="pack-cap">기능 설명 영상 보기</span>'
+          +   (p.soon ? '<span class="pack-soon-badge">준비 중</span>' : '')
+          +   (p.soon ? '' : '<span class="pack-play" aria-hidden="true"></span><span class="pack-cap">기능 설명 영상 보기</span>')
           + '</div>'
-          + '<button class="pack-explore" onclick="playPackVideo(\''+p.id+'\')">⬆⬆⬆ 기능 살펴보기 ⬆⬆⬆</button>'
+          + (p.soon ? '' : '<button class="pack-explore" onclick="playPackVideo(\''+p.id+'\')">⬆⬆⬆ 기능 살펴보기 ⬆⬆⬆</button>')
           + '<div class="pack-body">'
           +   '<div class="pack-title">'+p.title+'</div>'
           +   '<div class="pack-tag">'+p.tag+'</div>'
           +   '<div class="pack-desc">'+p.desc+'</div>'
-          +   '<div class="pack-price">'+_won(p.price)+'</div>'
-          +   '<button class="pack-buy'+(PACK_STORE_LIVE?'':' soon')+'" onclick="buyPack(\''+p.id+'\')">구매하기</button>'
+          +   (p.price!=null ? '<div class="pack-price">'+_won(p.price)+'</div>' : '<div class="pack-price" style="font-size:15px;color:var(--muted);font-weight:700">준비 중</div>')
+          +   '<button class="pack-buy'+(soon?' soon':'')+'" onclick="buyPack(\''+p.id+'\')"'+(soon?' disabled':'')+'>'+(soon?(p.soon?'준비 중 — 곧 공개':'구매 준비 중'):'구매하기')+'</button>'
           + '</div></div>';
       }).join('');
     }
@@ -3742,9 +3766,9 @@
         +   (p.requirements ? '<div class="pk-req">요구사항: '+p.requirements+'</div>' : '')
         +   installHtml
         +   faqHtml
-        +   '<div class="pk-price">'+_won(p.price)+'</div>'
-        +   '<p class="pk-price-note">1회 결제 · 비구독 영구 라이선스 · 구매 후 다운로드 제공</p>'
-        +   '<button class="pk-buy" onclick="buyPack(\''+p.id+'\')">'+(PACK_STORE_LIVE?'구매하기':'구매 준비 중 — 곧 오픈')+'</button>'
+        +   '<div class="pk-price">'+(p.price!=null?_won(p.price):'준비 중')+'</div>'
+        +   (p.soon ? '' : '<p class="pk-price-note">1회 결제 · 비구독 영구 라이선스 · 구매 후 다운로드 제공</p>')
+        +   '<button class="pk-buy'+(p.soon?' soon':'')+'" onclick="buyPack(\''+p.id+'\')"'+(p.soon?' disabled':'')+'>'+(p.soon?'준비 중 — 곧 공개':(PACK_STORE_LIVE?'구매하기':'구매 준비 중 — 곧 오픈'))+'</button>'
         +   '<div class="pk-notice" id="pkNotice"></div>'
         +   '<div class="pk-download" id="pkDownload">'
         +     '<div class="pk-dl-title">구매가 완료되었습니다. 아래에서 다운로드하세요.</div>'
@@ -3758,6 +3782,8 @@
     //   plan = product 코드(TFA-SRTMOD). 서버 PRODUCTS['TFA-SRTMOD'] + 결제성공 시 asset_entitlements(source='purchase') 발급이 되면 즉시 라이선스 부여.
     //   서버 미등록이면 prepare가 'unknown plan' → startCheckout에서 '결제 준비 중' 안내(안전).
     function buyPack(id){
+      var p = PACKS.find(function(x){return x.id===id;});
+      if(p && p.soon){ return; }   // 준비 중 — 결제 흐름 차단
       var plan = _productFromPackId(id);
       closePackModal();
       startCheckout(plan);
